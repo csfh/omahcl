@@ -1,0 +1,30 @@
+[package]
+name = "omahcl"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Keep `app` as the library name: Laravel for Rust expects it.
+[lib]
+name = "app"
+
+[dependencies]
+# Exact pin: the framework is in beta, and 0.x minors may break the API.
+laravel-rust = { version = "=0.1.4", features = ["database-postgres"] }
+hex = "0.4"
+hmac = "0.12"
+mimalloc = "0.1"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tracing = "0.1"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

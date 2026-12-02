@@ -1,5 +1,9 @@
 # Agent notes
 
+> **Branch `rust`: port in progress.** This branch is replacing the Rails app with Laravel for Rust (`laravel-rust = "=0.1.4"`, beta; Rust 1.99.1 via `rust-toolchain.toml`). The Rust app lives in `src/`, `database/` and `resources/`. `database/rails_structure.sql` is the Rails schema the baseline migration mirrors. Production still runs Rails from `main`. Never merge this branch into `main` until cutover, because pushing `main` deploys. The rules below describe the Rails app and still hold for behaviour. The run steps and file paths will be rewritten when the port is done.
+>
+> Rust checks: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `npm run build`. Never run `schema:dump`: Laravel replays a dump onto any database that has no recorded migrations. `src/console/spike.rs` and `/_spike/ip` are temporary rehearsal checks; delete them before cutover.
+
 Rails 8.1 app for Omarchy HCL (omahcl.com), an unofficial public database of hardware that runs Omarchy.
 
 ## Run
