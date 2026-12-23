@@ -272,6 +272,21 @@ omarchy_channel() {
   printf '%s' "$channel"
 }
 
+has_omarchy_repo() {
+  local file
+  file=$(root etc/pacman.conf)
+  [[ -r $file ]] && grep -Eq '^[[:space:]]*\[omarchy\][[:space:]]*$' "$file"
+}
+
+is_omarchy() {
+  local id
+  id=$(os_field ID)
+  [[ $id == omarchy ]] && return 0
+  # Omarchy on Apple Silicon (Asahi / Arch Linux ARM) keeps ID=archarm.
+  [[ $id == archarm ]] && has_omarchy_repo && return 0
+  return 1
+}
+
 # A Mac running Asahi Linux, whose firmware may give no DMI or only part of it: the
 # device tree model is "Apple MacBook Air (13-inch, M2, 2022)".
 gather_apple_silicon() {
@@ -581,7 +596,7 @@ main() {
 
   if [[ $OMAHCL_ACTION == delete ]]; then
     run_delete
-  elif [[ $(os_field ID) == omarchy ]]; then
+  elif is_omarchy; then
     run_omarchy
   else
     echo "This machine is not running Omarchy. This script only reports machines running" >&2

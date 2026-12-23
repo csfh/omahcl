@@ -201,6 +201,31 @@ class CollectorTest < ActiveSupport::TestCase
     assert_includes output, "Could not read machine vendor and product from DMI or the device tree"
   end
 
+  test "an Apple Silicon Mac with ID=archarm and the omarchy repo is recognized as omarchy" do
+    asahi!("Apple MacBook Pro (14-inch, M1 Pro, 2021)", "apple,j314s", "apple,t6000")
+    write("etc/os-release", "NAME=\"Arch Linux ARM\"\nID=archarm\n")
+
+    status, output = run_collector("OMAHCL_DRY_RUN" => "1", "OMAHCL_ARCH" => "aarch64")
+    hardware = JSON.parse(output)["hardware"]
+
+    assert_equal 0, status
+    assert_equal "Apple", hardware["vendor"]
+    assert_equal "MacBook Pro (14-inch, M1 Pro, 2021)", hardware["product"]
+    assert_equal "Apple M1 Pro", hardware.dig("cpu", "model")
+  end
+
+  test "plain archarm without the omarchy repo is not treated as omarchy" do
+    write("etc/os-release", "NAME=\"Arch Linux ARM\"\nID=archarm\n")
+    write("etc/pacman.conf", "[core]\nInclude = /etc/pacman.d/mirrorlist\n")
+    fake_curl
+
+    status, output = run_collector("OMAHCL_SUBMIT" => "yes")
+
+    assert_equal 2, status
+    assert_includes output, "not running Omarchy"
+    assert_empty curl_calls
+  end
+
   test "off omarchy the script says so, sends nothing and exits non-zero, even with a yes" do
     leave_omarchy
     fake_curl
